@@ -36,6 +36,7 @@ type args = {
   print_lisp : lisp_format option;
   print_serialized : bool;
   print_serialized_typed : bool;
+  serialize_bin : string option;
   print_typed : bool;
   show_rules : bool;
   strictness : strictness;
@@ -62,6 +63,7 @@ let default_args =
     print_lisp = None;
     print_serialized = false;
     print_serialized_typed = false;
+    serialize_bin = None;
     print_typed = false;
     show_rules = false;
     strictness = TypeCheck;
@@ -149,6 +151,7 @@ let run (args : args) : int =
       args.print_typed
       || Option.is_some args.print_lisp
       || args.print_serialized_typed
+      || Option.is_some args.serialize_bin
 
     let use_field_getter_extension = args.use_field_getter_extension
     let override_mode = args.override_mode
@@ -169,6 +172,17 @@ let run (args : args) : int =
   let () =
     if args.print_serialized_typed then
       Serialize.output_to_chan ?newline:(Some true) stdout typed_ast
+  in
+
+  let () =
+    match args.serialize_bin with
+    | None -> ()
+    | Some fname ->
+        let oc = open_out_bin fname in
+        Fun.protect
+          ~finally:(fun () -> close_out oc)
+          (fun () ->
+            SerializeBin.emit_ast ~revision:args.asl1_revision oc typed_ast)
   in
 
   let () =

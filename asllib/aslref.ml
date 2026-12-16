@@ -31,6 +31,7 @@ let parse_args () =
   let print_ast = ref false in
   let print_serialized = ref false in
   let print_serialized_typed = ref false in
+  let serialize_bin = ref "" in
   let print_typed = ref false in
   let print_lisp = ref None in
   let opn = ref "" in
@@ -65,6 +66,9 @@ let parse_args () =
         Arg.Set print_serialized_typed,
         " Print the parsed AST after typing to stdout in the serialized format."
       );
+      ( "--serialize-bin",
+        Arg.Set_string serialize_bin,
+        "FILE Write the typed AST in binary MessagePack format to FILE." );
       ( "--print-typed",
         Arg.Set print_typed,
         " Print the parsed AST after typing and before executing it." );
@@ -183,6 +187,7 @@ let parse_args () =
       print_ast = !print_ast;
       print_serialized = !print_serialized;
       print_serialized_typed = !print_serialized_typed;
+      serialize_bin = (match !serialize_bin with "" -> None | s -> Some s);
       print_typed = !print_typed;
       print_lisp = !print_lisp;
       strictness = !strictness;
